@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Банк Мілофонії • Milofonia Bank (RP)</title>
+  <style>
+    :root{
+      --bg:#0e1117;--panel:#141925;--soft:#0f1420;--border:#24304a;--text:#e7ebff;--muted:#9aa3bd;--accent:#7aa2ff;--ok:#63d59a;--danger:#ff6b6b;--warn:#ffcf6b;--radius:16px
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 600px at -10% -10%,#1a2340 0%,transparent 50%),radial-gradient(1200px 600px at 120% 120%,#11162a 0%,transparent 50%),var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial}
+    a{color:var(--accent);text-decoration:none}
+    h1,h2,h3{margin:0}
+    .wrap{max-width:1200px;margin:24px auto;padding:16px}
+
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{width:32px;height:32px;border-radius:8px;background:#fff}
+    .badge{border:1px solid var(--border);background:var(--soft);padding:6px 10px;border-radius:999px;color:var(--muted)}
+
+    .grid{display:grid;gap:12px}
+    .col2{grid-template-columns:1.2fr .8fr}
+    .col3{grid-template-columns:repeat(3,1fr)}
+
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+    .card h3{font-size:16px;margin-bottom:8px}
+
+    .btn{appearance:none;border:1px solid var(--border);background:#12182a;color:var(--text);padding:10px 12px;border-radius:12px;cursor:pointer}
+    .btn:hover{border-color:#2e3a58}
+    .btn.primary{background:linear-gradient(180deg,#2b3550,#1a2030);border-color:#324062}
+    .btn.ok{background:linear-gradient(180deg,#214733,#1a3024);border-color:#2f6a4c}
+    .btn.warn{background:linear-gradient(180deg,#4a3b20,#2e2414);border-color:#6a542f}
+    .btn.danger{background:linear-gradient(180deg,#3b1f25,#261316);border-color:#6a2f3a}
+    .btn.ghost{background:transparent}
+
+    .input, select, textarea{width:100%;border:1px solid var(--border);background:#0e1424;color:var(--text);padding:10px 12px;border-radius:12px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .muted{color:var(--muted)}
+
+    /* auth */
+    .center{max-width:440px;margin:60px auto;padding:16px}
+    .title{font-size:24px;margin-bottom:6px}
+
+    /* list */
+    .list .item{display:grid;grid-template-columns:3fr 2fr 2fr 1fr;gap:8px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px;background:#121725}
+
+    /* id card */
+    .idcard{position:relative;aspect-ratio:86/54;border-radius:18px;overflow:hidden;border:1px solid #2a3247;background:radial-gradient(1200px 400px at -10% -50%,#2f3650 0%,transparent 50%),radial-gradient(1200px 400px at 120% 120%,#1f2333 0%,transparent 50%),#131829;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+    .idcard .pad{padding:16px;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+    .idcard .top{display:flex;justify-content:space-between;align-items:flex-start}
+    .role{font-size:12px;border:1px solid rgba(255,255,255,.18);padding:6px 10px;border-radius:999px;color:#fff;background:rgba(255,255,255,.08)}
+    .kv .k{font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:#cbd5ff80}
+    .kv .v{font:600 14px/1.2 ui-monospace,Consolas,Menlo}
+    .ph{width:86px;height:110px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;color:#fff7}
+
+    dialog{border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text);padding:0;max-width:680px;width:clamp(320px,90vw,680px)}
+    dialog::backdrop{background:rgba(0,0,0,.55)}
+    .dlg-head{padding:16px 16px 0 16px}
+    .dlg-body{padding:16px}
+    .dlg-foot{display:flex;gap:8px;justify-content:flex-end;padding:0 16px 16px 16px}
+
+    @media(max-width:980px){.col2{grid-template-columns:1fr}.col3{grid-template-columns:1fr 1fr}.list .item{grid-template-columns:1fr 1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <template id="tpl-auth">
+    <div class="center card">
+      <div class="row" style="justify-content:space-between">
+        <div class="brand"><div class="logo"></div><div>
+          <div class="title">Банк Мілофонії</div>
+          <div class="muted">Milofonia Bank • RP</div></div></div>
+        <div class="badge">Локально</div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" data-tab="login">Увійти</button>
+        <button class="btn" data-tab="reg">Реєстрація</button>
+      </div>
+      <div id="auth-views" style="margin-top:12px"></div>
+    </div>
+  </template>
+
+  <template id="tpl-login">
+    <div class="grid" style="gap:8px">
+      <input class="input" id="l-email" placeholder="Email або логін" />
+      <input class="input" id="l-pass" placeholder="Пароль" type="password" />
+      <button class="btn primary" id="l-go">Увійти</button>
+      <div class="muted" style="font-size:12px">Демо-дані зберігаються локально у браузері. Це RP, не справжній банк.</div>
+    </div>
+  </template>
+
+  <template id="tpl-reg">
+    <div class="grid" style="gap:8px">
+      <input class="input" id="r-name" placeholder="ПІБ" />
+      <input class="input" id="r-email" placeholder="Email або логін" />
+      <input class="input" id="r-pass" type="password" placeholder="Пароль" />
+      <input class="input" id="r-dob" type="date" placeholder="Дата народження" />
+      <button class="btn ok" id="r-go">Зареєструватися</button>
+      <div class="muted" style="font-size:12px">Після реєстрації вам запропонуємо випустити <b>Мілофонську карту</b>.</div>
+    </div>
+  </template>
+
+  <template id="tpl-shell">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand"><div class="logo"></div>
+          <div>
+            <div style="font-size:18px">Банк Мілофонії</div>
+            <div class="muted" id="who"></div>
+          </div>
+        </div>
+        <div class="row">
+          <span class="badge">Валюта: Мілофонський дукат (₥D)</span>
+          <button class="btn" id="btn-logout">Вийти</button>
+        </div>
+      </div>
+
+      <div class="grid col2">
+        <div class="grid" style="gap:12px">
+          <div class="card">
+            <h3>Рахунок</h3>
+            <div class="muted" id="acc-no" style="margin:2px 0 8px 0"></div>
+            <div class="row" style="align-items:baseline;gap:12px">
+              <div style="font-size:28px" id="balance">₥D 0.00</div>
+              <span class="badge">Доступно</span>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn ok" id="btn-deposit">➕ Зарахувати</button>
+              <button class="btn warn" id="btn-withdraw">➖ Списати</button>
+              <button class="btn primary" id="btn-transfer">⇄ Переказ</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Історія</h3>
+            <div id="tx-list" class="list" style="margin-top:6px;display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+
+        <div class="grid" style="gap:12px">
+          <div class="card">
+            <h3>Мілофонська карта</h3>
+            <div id="card-area"></div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn primary" id="btn-issue">Випустити/Редагувати карту</button>
+              <button class="btn" id="btn-print">Друк</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Швидкі дії</h3>
+            <div class="grid col3">
+              <button class="btn" id="btn-copy-acc">📋 Скопіювати рахунок</button>
+              <button class="btn" id="btn-export">⤓ Експорт профілю</button>
+              <label class="btn" for="imp" style="cursor:pointer">⤒ Імпорт профілю</label>
+              <input id="imp" type="file" accept="application/json" style="display:none" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="muted" style="margin-top:12px;text-align:center;font-size:12px">© <span id="year"></span> Milofonia Bank (RP). Немає справжніх фінансових операцій.</footer>
+    </div>
+  </template>
+
+  <template id="tpl-card">
+    <div class="idcard" aria-label="Карта">
+      <div class="pad">
+        <div class="top">
+          <div class="brand" style="gap:10px"><div class="logo"></div>
+            <div>
+              <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.8">Банк Мілофонії</div>
+              <div style="font-size:10px;opacity:.6">Milofonia National Bank</div>
+            </div>
+          </div>
+          <div class="role" id="c-role">Громадянин/ка</div>
+        </div>
+        <div class="grid" style="grid-template-columns:2fr 1fr;gap:12px">
+          <div>
+            <div class="kv"><div class="k">Номер картки</div><div class="v" id="c-num">—</div></div>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
+              <div class="kv"><div class="k">ПІБ</div><div class="v" id="c-name">—</div></div>
+              <div class="kv"><div class="k">Дата нар.</div><div class="v" id="c-dob">—</div></div>
+              <div class="kv"><div class="k">Громадянський №</div><div class="v" id="c-nid">—</div></div>
+              <div class="kv"><div class="k">Видано</div><div class="v" id="c-issued">—</div></div>
+            </div>
+          </div>
+          <div class="ph" id="c-photo">Фото</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;color:#fff">
+          <div>
+            <div style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.6">Підпис</div>
+            <div style="font:12px ui-monospace" id="c-sign">Authorized</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.6">Статус</div>
+            <div style="font-size:12px">Дійсна • RP</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- dialogs -->
+  <dialog id="dlg-issue">
+    <div class="dlg-head"><h3 style="margin:0">Випуск карти</h3></div>
+    <div class="dlg-body">
+      <div class="grid" style="grid-template-columns:2fr 1fr;gap:12px">
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+          <div style="grid-column:1/-1"><label class="muted">ПІБ</label><input id="i-name" class="input" /></div>
+          <div><label class="muted">Дата нар.</label><input id="i-dob" class="input" type="date"/></div>
+          <div><label class="muted">Громадянський №</label><input id="i-nid" class="input" placeholder="ID-XXXX"/></div>
+          <div><label class="muted">Роль</label>
+            <select id="i-role" class="input">
+              <option value="citizen">Громадянин/ка</option>
+              <option value="staff">Працівник банку</option>
+              <option value="gov">Держслужбовець</option>
+              <option value="military">Військовий/а</option>
+              <option value="vip">VIP</option>
+            </select>
+          </div>
+          <div style="grid-column:1/-1"><label class="muted">Підпис</label><input id="i-sign" class="input" placeholder="Підпис"/></div>
+        </div>
+        <div>
+          <label class="muted">Фото</label>
+          <input id="i-photo" class="input" type="file" accept="image/*" style="margin-top:6px" />
+          <div id="i-prev" style="margin-top:8px;width:100%;aspect-ratio:3/4;border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted)">Немає фото</div>
+        </div>
+        <div style="grid-column:1/-1"><label class="muted">Номер картки</label>
+          <div class="row"><input id="i-num" class="input" /><button class="btn" id="i-gen">🎲 Згенерувати</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" id="i-cancel" formmethod="dialog">Скасувати</button>
+      <button class="btn primary" id="i-save">Зберегти</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-amount">
+    <div class="dlg-head"><h3 style="margin:0" id="op-title">Операція</h3></div>
+    <div class="dlg-body">
+      <div class="grid" style="gap:8px">
+        <input id="op-amount" class="input" placeholder="Сума в ₥D" type="number" step="0.01" min="0" />
+        <div id="op-extra"></div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" id="op-cancel" formmethod="dialog">Скасувати</button>
+      <button class="btn primary" id="op-ok">Підтвердити</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    // ===== Helpers =====
+    const $ = (s, r=document)=>r.querySelector(s); const $$=(s, r=document)=>Array.from(r.querySelectorAll(s));
+    const LS = {
+      get(k, d){ try{ return JSON.parse(localStorage.getItem(k) ?? JSON.stringify(d)); }catch{ return d } },
+      set(k, v){ localStorage.setItem(k, JSON.stringify(v)) }
+    };
+    const store = {
+      users: LS.get('mf_users', {}), // id -> user
+      session: LS.get('mf_session', { uid: null })
+    };
+    const saveStore = ()=>{ LS.set('mf_users', store.users); LS.set('mf_session', store.session) };
+
+    const roles = { citizen:'Громадянин/ка', staff:'Працівник банку', gov:'Держслужбовець', military:'Військовий/а', vip:'VIP' };
+    const currency = (n)=> '₥D ' + Number(n).toFixed(2);
+
+    const luhn=(s)=>{ const a=[...String(s)].reverse().map(d=>+d); const sum=a.reduce((t,d,i)=>t+(i%2?((d*2>9)?d*2-9:d*2):d),0); return (10-(sum%10))%10 };
+    const genCard=()=>{ const y=new Date().getFullYear(); const rnd=Math.floor(100000+Math.random()*900000); const base='4193'+y+rnd; return '4193-'+y+'-'+rnd+'-'+luhn(base) };
+    const genAcc=()=>{ const rnd=Math.floor(10000000+Math.random()*90000000); return 'MBAN-'+rnd };
+
+    async function hash(text){
+      if(window.crypto?.subtle){ const enc=new TextEncoder().encode(text); const buf=await crypto.subtle.digest('SHA-256', enc); return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+      return text; // fallback (несекюрно, але для RP)
+    }
+
+    function toast(msg, bad=false){
+      const n=document.createElement('div');
+      n.textContent=msg; Object.assign(n.style,{position:'fixed',bottom:'16px',left:'50%',transform:'translateX(-50%)',padding:'10px 14px',border:'1px solid var(--border)',borderRadius:'12px',background: bad?'#3b1f25':'#121725',color:bad?'#ffb3b3':'#e8ecff',boxShadow:'0 10px 30px rgba(0,0,0,.35)',zIndex:9999});
+      document.body.appendChild(n); setTimeout(()=>n.remove(),2000);
+    }
+
+    // ===== Views =====
+    const app = document.getElementById('app');
+
+    function mountAuth(){
+      app.innerHTML = document.getElementById('tpl-auth').innerHTML;
+      const pane = document.getElementById('auth-views');
+      const tabs = Array.from(app.querySelectorAll('.btn')).filter(b=>b.dataset.tab);
+      const show = (which)=>{
+        tabs.forEach(b=> b.classList.toggle('primary', b.dataset.tab===which));
+        pane.innerHTML = document.getElementById('tpl-'+which).innerHTML;
+        if(which==='login') initLogin(); else initReg();
+      };
+      tabs.forEach(b=> b.onclick = ()=> show(b.dataset.tab));
+      show('login');
+    }
+
+    function initLogin(){
+      const email=document.getElementById('l-email'), pass=document.getElementById('l-pass'), go=document.getElementById('l-go');
+      go.onclick = async ()=>{
+        const e=email.value.trim().toLowerCase(); const p=pass.value;
+        const u = Object.values(store.users).find(u=>u.email===e);
+        if(!u) return toast('Користувача не знайдено', true);
+        const hp = await hash(p + u.salt);
+        if(hp!==u.pass) return toast('Невірний пароль', true);
+        store.session.uid = u.id; saveStore();
+        mountShell();
+      };
+    }
+
+    function initReg(){
+      const name=document.getElementById('r-name'), email=document.getElementById('r-email'), pass=document.getElementById('r-pass'), dob=document.getElementById('r-dob'), go=document.getElementById('r-go');
+      go.onclick = async ()=>{
+        const e=email.value.trim().toLowerCase(); if(!e || !pass.value || !name.value) return toast('Заповніть ПІБ, логін та пароль', true);
+        if(Object.values(store.users).some(u=>u.email===e)) return toast('Такий користувач вже існує', true);
+        const salt=Math.random().toString(36).slice(2); const hp=await hash(pass.value+salt);
+        const id=crypto.randomUUID();
+        const user={ id, email:e, name:name.value.trim(), dob:dob.value, pass:hp, salt,
+          account:{ number: genAcc(), balance: 0, tx: [] }, card:null };
+        store.users[id]=user; store.session.uid=id; saveStore();
+        toast('Реєстрація успішна! Тепер оформіть карту.');
+        mountShell(true);
+      };
+    }
+
+    function mountShell(justRegistered=false){
+      app.innerHTML = document.getElementById('tpl-shell').innerHTML; document.getElementById('year').textContent=new Date().getFullYear();
+      const u = currentUser(); if(!u){ mountAuth(); return; }
+      document.getElementById('who').textContent = u.name + ' • ' + u.email;
+      document.getElementById('acc-no').textContent = 'Рахунок: ' + u.account.number;
+      document.getElementById('balance').textContent = currency(u.account.balance);
+
+      renderTx();
+      renderCard();
+
+      document.getElementById('btn-logout').onclick = ()=>{ store.session.uid=null; saveStore(); mountAuth(); };
+      document.getElementById('btn-deposit').onclick = ()=> amountDialog('Зарахування', async (sum)=>{ mutateBalance(u, +sum, 'in', 'Поповнення'); });
+      document.getElementById('btn-withdraw').onclick = ()=> amountDialog('Списання', async (sum)=>{ mutateBalance(u, -Math.abs(+sum), 'out', 'Списання'); });
+      document.getElementById('btn-transfer').onclick = ()=> transferDialog();
+      document.getElementById('btn-copy-acc').onclick = ()=>{ navigator.clipboard.writeText(u.account.number); toast('Рахунок скопійовано'); };
+      document.getElementById('btn-export').onclick = ()=> exportProfile(u);
+      document.getElementById('imp').onchange = importProfile;
+      document.getElementById('btn-issue').onclick = ()=> openIssue(u);
+      document.getElementById('btn-print').onclick = ()=> printCard(u);
+
+      if(justRegistered && !u.card) openIssue(u);
+    }
+
+    function currentUser(){ return store.users[store.session.uid] || null }
+
+    function renderTx(){
+      const u=currentUser(); const list=document.getElementById('tx-list'); list.innerHTML='';
+      if(!u.account.tx.length){ list.innerHTML = '<div class="card" style="border-style:dashed;text-align:center">Транзакцій ще немає</div>'; return; }
+      for(const t of [...u.account.tx].reverse()){
+        const it=document.createElement('div'); it.className='item';
+        it.innerHTML = '<div><div style="font-weight:600">'+t.name+'</div><div class="muted" style="font-size:12px">'+new Date(t.ts).toLocaleString()+'</div></div>'+
+                        '<div>'+(t.meta||'')+'</div>'+
+                        '<div class="muted">'+(t.dir==='in'?'Зарахування':'Витрата')+'</div>'+
+                        '<div style="text-align:right;'+(t.dir==='in'?'color:#63d59a':'color:#ffb3b3')+'">'+(t.dir==='in'?'+':'-')+currency(Math.abs(t.sum))+'</div>';
+        list.appendChild(it);
+      }
+    }
+
+    function mutateBalance(u, delta, dir, name, meta=''){
+      u.account.balance = +(u.account.balance + delta).toFixed(2);
+      u.account.tx.push({ id:crypto.randomUUID(), ts:Date.now(), sum:Math.abs(delta), dir, name, meta });
+      saveStore(); document.getElementById('balance').textContent = currency(u.account.balance); renderTx();
+    }
+
+    function transferDialog(){
+      const dlg=document.getElementById('dlg-amount'); document.getElementById('op-title').textContent='Переказ';
+      document.getElementById('op-extra').innerHTML = '<input id="op-to" class="input" placeholder="Рахунок одержувача (MBAN-XXXXXXXX)" />';
+      document.getElementById('op-amount').value=''; dlg.showModal();
+      document.getElementById('op-ok').onclick = ()=>{
+        const sum=+document.getElementById('op-amount').value; const to=document.getElementById('op-to').value.trim(); const me=currentUser();
+        if(!(sum>0)) return toast('Вкажіть суму', true);
+        if(sum>me.account.balance) return toast('Недостатньо коштів', true);
+        const target = Object.values(store.users).find(x=>x.account.number===to);
+        if(!target) return toast('Одержувача не знайдено', true);
+        mutateBalance(me, -sum, 'out', 'Переказ', '→ '+target.account.number);
+        mutateBalance(target, +sum, 'in', 'Переказ', '← '+me.account.number);
+        dlg.close(); toast('Переказ виконано (RP)');
+      };
+      document.getElementById('op-cancel').onclick = ()=> dlg.close();
+    }
+
+    function amountDialog(title, onOk){
+      const dlg=document.getElementById('dlg-amount'); document.getElementById('op-title').textContent=title; document.getElementById('op-extra').innerHTML=''; document.getElementById('op-amount').value=''; dlg.showModal();
+      document.getElementById('op-ok').onclick = ()=>{ const v=+document.getElementById('op-amount').value; if(!(v>0)) return toast('Вкажіть суму', true); onOk(v); dlg.close(); };
+      document.getElementById('op-cancel').onclick = ()=> dlg.close();
+    }
+
+    function renderCard(){
+      const u=currentUser(); const area=document.getElementById('card-area'); area.innerHTML='';
+      const wrap=document.createElement('div'); wrap.innerHTML = document.getElementById('tpl-card').innerHTML; area.appendChild(wrap);
+      const c = u.card || {};
+      area.querySelector('#c-role').textContent = roles[c.role||'citizen'];
+      area.querySelector('#c-num').textContent = c.cardNumber || '—';
+      area.querySelector('#c-name').textContent = u.name || '—';
+      area.querySelector('#c-dob').textContent = u.dob || '—';
+      area.querySelector('#c-nid').textContent = c.nationalId || '—';
+      area.querySelector('#c-issued').textContent = c.issuedAt || '—';
+      area.querySelector('#c-sign').textContent = c.signature || 'Authorized';
+      const ph=area.querySelector('#c-photo'); if(c.photo){ ph.innerHTML='<img src="'+c.photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">'; } else { ph.textContent='Фото'; }
+    }
+
+    function openIssue(u){
+      const dlg=document.getElementById('dlg-issue'); dlg.showModal();
+      document.getElementById('i-name').value = u.name || ''; document.getElementById('i-dob').value = u.dob || ''; document.getElementById('i-nid').value = u.card?.nationalId || '';
+      document.getElementById('i-role').value = u.card?.role || 'citizen'; document.getElementById('i-sign').value = u.card?.signature || u.name || '';
+      document.getElementById('i-num').value = u.card?.cardNumber || genCard();
+      document.getElementById('i-prev').innerHTML = u.card?.photo ? '<img src="'+u.card.photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px">' : 'Немає фото';
+      document.getElementById('i-photo').onchange = async (e)=>{ const f=e.target.files?.[0]; if(!f) return; if(!f.type.startsWith('image/')) return toast('Тільки зображення', true); const url=await fileToDataURL(f); document.getElementById('i-prev').innerHTML = '<img src="'+url+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px">'; };
+      document.getElementById('i-gen').onclick = ()=> document.getElementById('i-num').value = genCard();
+      document.getElementById('i-cancel').onclick = ()=> dlg.close();
+      document.getElementById('i-save').onclick = ()=>{
+        const rec={ role: document.getElementById('i-role').value, nationalId: document.getElementById('i-nid').value.trim(), signature: document.getElementById('i-sign').value.trim()||'Authorized',
+          cardNumber: document.getElementById('i-num').value.trim(), issuedAt: new Date().toISOString().slice(0,10), photo: document.querySelector('#i-prev img')?.src || '' };
+        u.card = rec; saveStore(); renderCard(); dlg.close(); toast('Карту випущено/оновлено');
+      };
+    }
+
+    function printCard(u){
+      if(!u.card) return toast('Спочатку випустіть карту', true);
+      const w=window.open('', 'print', 'width=800,height=600'); if(!w) return;
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Карта — '+u.name+'</title><style>@page{size:credit-card;margin:10mm}body{background:#111;color:#fff;font-family:system-ui} .wrap{width:540px;margin:40px auto;background:linear-gradient(135deg,#0c0c0c,#1a1a1a);border-radius:16px;padding:16px}</style></head><body><div class="wrap">');
+      w.document.write('<div style="opacity:.85;margin-bottom:8px">Банк Мілофонії • Milofonia National Bank</div>');
+      w.document.write('<div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:start">\
+        <div>\
+          <div style="font-size:11px;opacity:.7;letter-spacing:.18em;text-transform:uppercase">Номер картки</div>\
+          <div style="font-family:ui-monospace;font-size:20px;margin:4px 0 8px 0">'+u.card.cardNumber+'</div>\
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">\
+            <div><div style="font-size:10px;opacity:.7;letter-spacing:.18em;text-transform:uppercase">ПІБ</div><div style="font:14px ui-monospace">'+u.name+'</div></div>\
+            <div><div style="font-size:10px;opacity:.7;letter-spacing:.18em;text-transform:uppercase">Дата нар.</div><div style="font:14px ui-monospace">'+(u.dob||'—')+'</div></div>\
+            <div><div style="font-size:10px;opacity:.7;letter-spacing:.18em;text-transform:uppercase">Громадянський №</div><div style="font:14px ui-monospace">'+(u.card.nationalId||'—')+'</div></div>\
+            <div><div style="font-size:10px;opacity:.7;letter-spacing:.18em;text-transform:uppercase">Видано</div><div style="font:14px ui-monospace">'+(u.card.issuedAt||'—')+'</div></div>\
+          </div>\
+        </div>\
+        <div>');
+      if(u.card.photo) w.document.write('<img src="'+u.card.photo+'" style="width:120px;height:160px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.2)">');
+      else w.document.write('<div style="width:120px;height:160px;border-radius:10px;border:1px dashed rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;opacity:.6">Фото</div>');
+      w.document.write('</div></div></div></body></html>');
+      setTimeout(()=>{ w.focus(); w.print(); }, 200);
+    }
+
+    async function fileToDataURL(file){ return await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+
+    function exportProfile(u){ const safe = (u.name||'user').split(' ').join('_'); const data=JSON.stringify(u,null,2); const blob=new Blob([data],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='milofonia_profile_'+safe+'.json'; a.click(); URL.revokeObjectURL(url); }
+    async function importProfile(e){ const f=e.target.files?.[0]; if(!f) return; try{ const txt=await f.text(); const json=JSON.parse(txt); if(!json?.id) throw new Error('bad'); store.users[json.id]=json; store.session.uid=json.id; saveStore(); mountShell(); toast('Профіль імпортовано'); }catch{ toast('Не вдалось імпортувати', true); } e.target.value=''; }
+
+    // start
+    if(store.session.uid && store.users[store.session.uid]) mountShell(); else mountAuth();
+  </script>
+</body>
+</html>
